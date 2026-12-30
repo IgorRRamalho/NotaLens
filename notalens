@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+case "${1:-}" in
+  up)
+    if [ ! -f .env ]; then
+      a=$(openssl rand -hex 32)
+      b=$(openssl rand -hex 32)
+      sed "s/^API_KEY=.*/API_KEY=$a/;s/^INGEST_KEY=.*/INGEST_KEY=$b/" .env.example > .env
+    fi
+    docker compose up -d --build --wait
+    docker compose port app 8000
+    ;;
+  key) sed -n 's/^API_KEY=//p' .env ;;
+  ingest-key) sed -n 's/^INGEST_KEY=//p' .env ;;
+  down) docker compose down ;;
+  *) echo "Uso: ./notalens up | key | ingest-key | down" >&2; exit 2 ;;
+esac

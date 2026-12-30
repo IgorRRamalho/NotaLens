@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-por
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ruff check api && ruff format --check api && python -m pytest -q
+      - run: ./notalens up
+      - name: Verify dashboard and empty inbox
+        run: |
+          curl -fsS http://127.0.0.1:3084/ | grep -q NotaLens
+          curl -fsS -H "Authorization: Bearer $(./notalens key)" http://127.0.0.1:3084/api/v1/inbox | python -c 'import json,sys; assert not json.load(sys.stdin)["receipts"]'
+      - if: always()
+        run: ./notalens down

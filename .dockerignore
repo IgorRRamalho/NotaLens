@@ -1,0 +1,17 @@
+**
+!api/
+!api/*.py
+!api/requirements.txt
+!web/
+!web/package*.json
+!web/app/
+!web/app/**
+!web/*.mjs
+!web/tsconfig.json
+web/node_modules/
+web/.next/
+web/out/
+web/*.tsbuildinfo
+web/next-env.d.ts
+**/.env*
+**/__pycache__/
